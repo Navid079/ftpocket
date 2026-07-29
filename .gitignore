@@ -1,0 +1,20 @@
+# Dependencies and generated application output
+node_modules/
+out/
+dist/
+
+# Arch package-manager staging directories
+scripts/arch/pkg/
+scripts/arch/src/
+
+# Browser QA artifacts and local diagnostics
+.playwright-mcp/
+screenshots/
+*.log
+
+# Local configuration and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.tsbuildinfo

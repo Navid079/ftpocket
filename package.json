@@ -1,0 +1,108 @@
+{
+  "name": "ftpocket",
+  "version": "1.2.1",
+  "description": "Secure FTP, FTPS, and SFTP desktop client",
+  "desktopName": "ftpocket",
+  "main": "out/main/index.js",
+  "author": {
+    "name": "FTPocket",
+    "email": "support@ftpocket.local"
+  },
+  "homepage": "https://ftpocket.local",
+  "license": "MIT",
+  "scripts": {
+    "prebuild": "node scripts/patch-ssh2-dss.mjs",
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "preview:web": "vite --config vite.web.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "npm run build && electron-builder --linux AppImage --x64 && npm run package:arch && node scripts/checksums.mjs",
+    "package:arch": "PKGDEST=\"$PWD/dist\" makepkg --nodeps --force --dir scripts/arch",
+    "package:dir": "npm run build && electron-builder --linux dir --x64"
+  },
+  "dependencies": {
+    "@electron-toolkit/preload": "^3.0.2",
+    "@electron-toolkit/utils": "^4.0.0",
+    "@radix-ui/react-dialog": "^1.1.23",
+    "@radix-ui/react-dropdown-menu": "^2.1.24",
+    "basic-ftp": "^5.0.5",
+    "clsx": "^2.1.1",
+    "diff": "^8.0.2",
+    "keytar": "^7.9.0",
+    "lucide-react": "^1.27.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "ssh2": "^1.17.0",
+    "tailwind-merge": "^3.6.0"
+  },
+  "devDependencies": {
+    "@electron-toolkit/tsconfig": "^1.0.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.3",
+    "@types/react-dom": "^19.0.2",
+    "@types/ssh2": "^1.15.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^3.0.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^3.0.5"
+  },
+  "build": {
+    "appId": "com.ftpocket.client",
+    "productName": "FTPocket",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/keytar/**"
+    ],
+    "files": [
+      "out/**",
+      "package.json",
+      "node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "pacman"
+      ],
+      "category": "Network",
+      "icon": "build/icon.png",
+      "maintainer": "FTPocket <support@ftpocket.local>",
+      "syncDesktopName": true,
+      "synopsis": "FTP, FTPS, and SFTP client",
+      "executableName": "ftpocket",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "ftpocket",
+          "Keywords": "ftp;sftp;ftps;transfer;"
+        }
+      }
+    },
+    "pacman": {
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libxss",
+        "libxtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libsecret"
+      ]
+    },
+    "toolsets": {
+      "appimage": "1.0.3"
+    }
+  }
+}
