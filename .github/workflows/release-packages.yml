@@ -70,6 +70,25 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          body: |
+            ## Install FTPocket
+
+            | Platform | Download | Install |
+            | --- | --- | --- |
+            | Arch Linux | `ftpocket-*-x86_64.pkg.tar.zst` | `sudo pacman -U ./ftpocket-*-x86_64.pkg.tar.zst` |
+            | Debian / Ubuntu | `ftpocket_*_amd64.deb` | `sudo apt install ./ftpocket_*_amd64.deb` |
+            | Fedora / RHEL / openSUSE | `ftpocket-*.x86_64.rpm` | `sudo dnf install ./ftpocket-*.x86_64.rpm` |
+            | Other Linux systems | `FTPocket-*.AppImage` | `chmod +x FTPocket-*.AppImage && ./FTPocket-*.AppImage` |
+
+            ## Verify downloads
+
+            Download `SHA256SUMS` with the package, then run:
+
+            ```bash
+            sha256sum -c SHA256SUMS
+            ```
+
+            The AUR recipe is published automatically when AUR publishing is configured.
           files: |
             release/*.AppImage
             release/*.deb

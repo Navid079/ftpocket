@@ -1,0 +1,15 @@
+changelog:
+  categories:
+    - title: New features
+      labels: ['feature', 'enhancement']
+    - title: Bug fixes
+      labels: ['bug', 'fix']
+    - title: Security
+      labels: ['security']
+    - title: Documentation
+      labels: ['documentation', 'docs']
+    - title: Maintenance
+      labels: ['dependencies', 'ci', 'build']
+  exclude:
+    labels: ['skip-changelog']
+    authors: ['dependabot[bot]']
