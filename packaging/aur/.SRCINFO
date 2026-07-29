@@ -1,6 +1,6 @@
 pkgbase = ftpocket
 	pkgdesc = A secure FTP, FTPS, and SFTP desktop client
-	pkgver = 1.2.1
+	pkgver = 1.2.2
 	pkgrel = 1
 	url = https://github.com/Navid079/ftpocket
 	arch = x86_64
@@ -21,7 +21,7 @@ pkgbase = ftpocket
 	depends = at-spi2-core
 	depends = libsecret
 	options = !strip
-	source = git+https://github.com/Navid079/ftpocket.git#tag=v1.2.1
+	source = git+https://github.com/Navid079/ftpocket.git#tag=v1.2.2
 	sha256sums = SKIP
 
 pkgname = ftpocket

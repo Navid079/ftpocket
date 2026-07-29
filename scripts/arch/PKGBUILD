@@ -1,5 +1,5 @@
 pkgname=ftpocket
-pkgver=1.2.1
+pkgver=1.2.2
 pkgrel=1
 pkgdesc='A modern FTP, FTPS, and SFTP desktop client'
 arch=('x86_64')
