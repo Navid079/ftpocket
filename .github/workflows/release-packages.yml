@@ -97,12 +97,25 @@ jobs:
             release/SHA256SUMS
 
   publish-aur:
-    if: startsWith(github.ref, 'refs/tags/v') && secrets.AUR_SSH_PRIVATE_KEY != ''
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: github-release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check AUR publishing is configured
+        id: aur_key
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          if [ -n "$AUR_SSH_PRIVATE_KEY" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "AUR publishing skipped: AUR_SSH_PRIVATE_KEY is not configured."
+          fi
+      - if: steps.aur_key.outputs.available == 'true'
+        uses: actions/checkout@v4
       - name: Configure AUR deploy key
+        if: steps.aur_key.outputs.available == 'true'
         env:
           AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
         run: |
@@ -111,6 +124,7 @@ jobs:
           chmod 600 ~/.ssh/aur
           ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts
       - name: Publish AUR recipe
+        if: steps.aur_key.outputs.available == 'true'
         run: |
           GIT_SSH_COMMAND='ssh -i ~/.ssh/aur -o IdentitiesOnly=yes' git clone "ssh://aur@aur.archlinux.org/${{ vars.AUR_PACKAGE_NAME || 'ftpocket' }}.git" aur
           cp packaging/aur/PKGBUILD packaging/aur/.SRCINFO aur/
