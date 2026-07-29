@@ -45,5 +45,14 @@ third-party binary-hosting service.
 
 The GitHub Actions release workflow builds `.deb`, `.rpm`, AppImage, and Arch
 artifacts on appropriate Linux build environments whenever a `v<version>` tag
-is pushed. Upload the resulting artifacts to the matching GitHub Release before
-publishing the AUR package.
+is pushed. It publishes those artifacts and checksums to the matching GitHub
+Release automatically.
+
+To publish the AUR recipe too, create the AUR repository first and add its
+write-enabled deploy key as the `AUR_SSH_PRIVATE_KEY` GitHub Actions secret.
+Set the optional `AUR_PACKAGE_NAME` Actions variable when the AUR package name
+is not `ftpocket`.
+
+Native APT and DNF repositories require a package host and a signing key; GitHub
+Releases include installable `.deb` and `.rpm` files but are not themselves APT
+or DNF repository servers.

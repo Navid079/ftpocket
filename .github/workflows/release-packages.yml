@@ -51,3 +51,53 @@ jobs:
         with:
           name: ftpocket-arch
           path: dist/*.pkg.tar.zst
+
+  github-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deb-rpm-appimage, arch-package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Create release checksums
+        working-directory: release
+        run: sha256sum *.AppImage *.deb *.rpm *.pkg.tar.zst > SHA256SUMS
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/*.AppImage
+            release/*.deb
+            release/*.rpm
+            release/*.pkg.tar.zst
+            release/SHA256SUMS
+
+  publish-aur:
+    if: startsWith(github.ref, 'refs/tags/v') && secrets.AUR_SSH_PRIVATE_KEY != ''
+    needs: github-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AUR deploy key
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > ~/.ssh/aur
+          chmod 600 ~/.ssh/aur
+          ssh-keyscan aur.archlinux.org >> ~/.ssh/known_hosts
+      - name: Publish AUR recipe
+        run: |
+          GIT_SSH_COMMAND='ssh -i ~/.ssh/aur -o IdentitiesOnly=yes' git clone "ssh://aur@aur.archlinux.org/${{ vars.AUR_PACKAGE_NAME || 'ftpocket' }}.git" aur
+          cp packaging/aur/PKGBUILD packaging/aur/.SRCINFO aur/
+          cd aur
+          git add PKGBUILD .SRCINFO
+          if ! git diff --cached --quiet; then
+            git -c user.name='FTPocket release bot' -c user.email='release-bot@users.noreply.github.com' commit -m "Update to ${GITHUB_REF_NAME#v}"
+            GIT_SSH_COMMAND='ssh -i ~/.ssh/aur -o IdentitiesOnly=yes' git push
+          fi
