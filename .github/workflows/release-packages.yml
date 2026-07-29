@@ -1,0 +1,53 @@
+name: Release packages
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deb-rpm-appimage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install RPM build tool
+        run: sudo apt-get update && sudo apt-get install --yes rpm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build AppImage and Debian package
+        run: npm run package:appimage && npm run package:deb
+      - name: Build RPM package
+        run: npm run package:rpm
+      - name: Create checksums
+        run: node scripts/checksums.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ftpocket-deb-rpm-appimage
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.rpm
+            dist/SHA256SUMS
+
+  arch-package:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install Arch build tools
+        run: pacman -Syu --noconfirm base-devel git nodejs npm libsecret
+      - uses: actions/checkout@v4
+      - name: Create unprivileged package builder
+        run: useradd --create-home builder && chown -R builder:builder "$GITHUB_WORKSPACE"
+      - name: Build Arch package
+        run: runuser -u builder -- sh -lc "cd '$GITHUB_WORKSPACE' && npm ci && npm run package:dir && npm run package:arch"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ftpocket-arch
+          path: dist/*.pkg.tar.zst

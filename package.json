@@ -8,7 +8,7 @@
     "name": "FTPocket",
     "email": "support@ftpocket.local"
   },
-  "homepage": "https://ftpocket.local",
+  "homepage": "https://github.com/Navid079/ftpocket",
   "license": "MIT",
   "scripts": {
     "prebuild": "node scripts/patch-ssh2-dss.mjs",
@@ -18,7 +18,11 @@
     "preview:web": "vite --config vite.web.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "package": "npm run build && electron-builder --linux AppImage --x64 && npm run package:arch && node scripts/checksums.mjs",
+    "package": "npm run package:linux && npm run package:arch && node scripts/checksums.mjs",
+    "package:appimage": "npm run build && electron-builder --linux AppImage --x64",
+    "package:linux": "npm run build && electron-builder --linux AppImage deb rpm --x64",
+    "package:deb": "npm run build && electron-builder --linux deb --x64",
+    "package:rpm": "npm run build && electron-builder --linux rpm --x64",
     "package:arch": "PKGDEST=\"$PWD/dist\" makepkg --nodeps --force --dir scripts/arch",
     "package:dir": "npm run build && electron-builder --linux dir --x64"
   },
@@ -74,7 +78,8 @@
     "linux": {
       "target": [
         "AppImage",
-        "pacman"
+        "deb",
+        "rpm"
       ],
       "category": "Network",
       "icon": "build/icon.png",
@@ -96,6 +101,30 @@
         "nss",
         "libxss",
         "libxtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libsecret"
+      ]
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "at-spi2-core",
+        "libsecret-1-0"
+      ]
+    },
+    "rpm": {
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libXScrnSaver",
+        "libXtst",
         "xdg-utils",
         "at-spi2-core",
         "libsecret"
