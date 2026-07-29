@@ -1,0 +1,18 @@
+pkgname=ftpocket
+pkgver=1.2.1
+pkgrel=1
+pkgdesc='A modern FTP, FTPS, and SFTP desktop client'
+arch=('x86_64')
+url='https://ftpocket.local'
+license=('MIT')
+depends=('gtk3' 'libnotify' 'nss' 'libxss' 'libxtst' 'xdg-utils' 'at-spi2-core' 'libsecret')
+options=('!strip')
+
+package() {
+  install -dm755 "$pkgdir/opt/FTPocket"
+  cp -a "$startdir/../../dist/linux-unpacked/." "$pkgdir/opt/FTPocket/"
+  install -dm755 "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
+  ln -s '/opt/FTPocket/ftpocket' "$pkgdir/usr/bin/ftpocket"
+  install -Dm644 "$startdir/ftpocket.desktop" "$pkgdir/usr/share/applications/ftpocket.desktop"
+  install -Dm644 "$startdir/../../build/icon.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/ftpocket.png"
+}
